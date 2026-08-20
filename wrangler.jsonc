@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hindsight-lab",
+  "compatibility_date": "2026-08-13",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  // Static Astro output served as Worker assets; no server-side code.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  // Add a custom domain here when the hostname is decided, e.g.
+  // "routes": [{ "pattern": "hindsight-lab.feniix-hq.net", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": {
+    "enabled": true
+  }
+}
