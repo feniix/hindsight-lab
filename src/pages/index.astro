@@ -1,0 +1,2083 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Hindsight Memory Lab"
+  description="Operate a simulated Hindsight memory bank and watch retain, recall, and reflect change its state."
+>
+  <main class="lab-page">
+    <article class="memory-lab" data-memory-lab>
+      <header class="lab-header">
+        <div>
+          <p class="eyebrow">Interactive visual explainer</p>
+          <h1>Hindsight Memory Lab</h1>
+        </div>
+        <p>
+          Run commands. Inspect memories. Watch an observation change without losing
+          its history.
+        </p>
+        <div class="lab-status">
+          <span aria-hidden="true"></span>
+          Browser simulation
+        </div>
+      </header>
+
+      <div class="lab-workspace">
+        <aside class="scenario-panel">
+          <div class="scenario-heading">
+            <span>Scenario 01</span>
+            <h2>Preference changed</h2>
+            <p>
+              Alice’s team changes its state-management preference but keeps one legacy
+              exception.
+            </p>
+          </div>
+
+          <ol class="command-sequence">
+            <li>
+              <button type="button" data-command="retain day-1">
+                <span>01</span>
+                <span class="command-meta">
+                  <small>First conversation</small>
+                  <code>retain day-1</code>
+                </span>
+                <b aria-hidden="true">↵</b>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-command="retain day-30">
+                <span>02</span>
+                <span class="command-meta">
+                  <small>Contradicting evidence</small>
+                  <code>retain day-30</code>
+                </span>
+                <b aria-hidden="true">↵</b>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-command='recall "new app"'>
+                <span>03</span>
+                <span class="command-meta">
+                  <small>Search the bank</small>
+                  <code>recall "new app"</code>
+                </span>
+                <b aria-hidden="true">↵</b>
+              </button>
+            </li>
+            <li>
+              <button type="button" data-command='reflect "what should we use?"'>
+                <span>04</span>
+                <span class="command-meta">
+                  <small>Reason with evidence</small>
+                  <code>reflect "what should we use?"</code>
+                </span>
+                <b aria-hidden="true">↵</b>
+              </button>
+            </li>
+          </ol>
+
+          <button type="button" class="reset-button" data-reset>
+            Reset memory bank
+          </button>
+        </aside>
+
+        <section class="graph-panel" aria-label="Alice's memory bank visualization">
+          <header class="graph-header">
+            <div>
+              <span class="bank-light" aria-hidden="true"></span>
+              <strong>Alice’s memory bank</strong>
+            </div>
+            <div class="graph-actions">
+              <span data-memory-count>0 memories</span>
+              <button
+                type="button"
+                data-inspector-toggle
+                aria-controls="memory-inspector"
+                aria-expanded="false"
+              >
+                Inspector
+              </button>
+            </div>
+          </header>
+
+          <div class="graph-canvas" data-graph-canvas>
+            <svg class="graph-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <g data-graph-lines></g>
+            </svg>
+
+            <div class="empty-bank" data-empty-bank>
+              <div class="empty-orbit" aria-hidden="true"></div>
+              <strong>The bank is empty</strong>
+              <span>Run <code>retain day-1</code> to create its first memories.</span>
+            </div>
+
+            <div class="bank-core" data-bank-core aria-hidden="true">
+              <span>memory</span>
+              <strong>bank</strong>
+            </div>
+
+            <div class="node-layer" data-node-layer></div>
+
+            <div class="recall-effect" data-recall-effect aria-hidden="true">
+              <span class="scan scan-semantic"></span>
+              <span class="scan scan-keyword"></span>
+              <span class="scan scan-graph"></span>
+              <span class="scan scan-temporal"></span>
+            </div>
+
+            <div class="strategy-legend" data-strategy-legend hidden>
+              <span>semantic</span>
+              <span>BM25</span>
+              <span>graph</span>
+              <span>temporal</span>
+            </div>
+
+            <div class="graph-toast" data-graph-toast role="status" aria-live="polite">
+              Ready for a command
+            </div>
+          </div>
+        </section>
+
+        <aside class="inspector-panel" id="memory-inspector" data-inspector-panel>
+          <header>
+            <div>
+              <span>Inspector</span>
+              <strong data-inspector-title>Nothing selected</strong>
+            </div>
+            <button type="button" data-inspector-close aria-label="Close inspector">×</button>
+          </header>
+          <div class="inspector-content" data-inspector-content>
+            <div class="inspector-empty">
+              <span aria-hidden="true">◎</span>
+              <p>
+                Retain a conversation, then select any node to inspect its source and
+                connections.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="command-console">
+        <div class="console-history" data-console-history aria-live="polite">
+          <span>memory-lab</span>
+          <p>Try the suggested command or type <code>help</code>.</p>
+        </div>
+        <form data-command-form>
+          <label for="memory-command">Command</label>
+          <span class="prompt" aria-hidden="true">›</span>
+          <input
+            id="memory-command"
+            data-command-input
+            value="retain day-1"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <button type="submit">Run <span aria-hidden="true">↵</span></button>
+        </form>
+      </footer>
+    </article>
+
+    <noscript>
+      <style>
+        .memory-lab {
+          display: none;
+        }
+      </style>
+      <article class="no-script">
+        <p class="eyebrow">Hindsight Memory Lab · Static walkthrough</p>
+        <h1>A preference changes without erasing its history</h1>
+        <section>
+          <h2>1. Retain the first conversation</h2>
+          <blockquote>“Redux is our default. The team knows it well.”</blockquote>
+          <p>
+            Hindsight extracts two facts and forms observation v1:
+            <strong>The team prefers Redux because it is familiar.</strong>
+          </p>
+        </section>
+        <section>
+          <h2>2. Retain contradicting evidence</h2>
+          <blockquote>
+            “We switched new apps to Zustand. Keep Redux for the legacy admin app.”
+          </blockquote>
+          <p>
+            Observation v2 preserves the earlier preference while recording the change:
+            <strong>
+              The team previously defaulted to Redux, but now prefers Zustand for new
+              applications while preserving Redux in the legacy app.
+            </strong>
+          </p>
+        </section>
+        <section>
+          <h2>3. Recall and Reflect</h2>
+          <p>
+            Recall ranks the updated observation, the Zustand migration, and the legacy
+            exception. Reflect answers: <strong>Use Zustand for the new application. Keep
+            Redux only where the legacy admin app still depends on it.</strong>
+          </p>
+        </section>
+      </article>
+    </noscript>
+  </main>
+</BaseLayout>
+
+<style>
+  .lab-page {
+    --lab-bg: var(--background);
+    --lab-surface: var(--surface);
+    --lab-panel: color-mix(in srgb, var(--surface) 92%, var(--text) 8%);
+    --lab-panel-strong: color-mix(in srgb, var(--surface) 84%, var(--text) 16%);
+    --lab-text: var(--text);
+    --lab-muted: var(--text-muted);
+    --lab-faint: color-mix(in srgb, var(--text-muted) 62%, transparent);
+    --lab-border: var(--border);
+    --lab-border-strong: color-mix(in srgb, var(--border) 65%, var(--text) 35%);
+    --retain: var(--accent);
+    --retain-soft: var(--accent-soft);
+    --retain-contrast: var(--accent-contrast);
+    --recall: color-mix(in srgb, var(--accent) 58%, var(--text) 42%);
+    --recall-soft: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
+    --reflect: color-mix(in srgb, var(--bad) 48%, var(--accent) 52%);
+    --reflect-soft: color-mix(in srgb, var(--accent-soft) 70%, var(--bad) 30%);
+    --lab-shadow: color-mix(in srgb, var(--text) 18%, transparent);
+    --retain-glow: color-mix(in srgb, var(--accent) 28%, transparent);
+    --recall-glow: color-mix(in srgb, var(--recall) 34%, transparent);
+    --reflect-glow: color-mix(in srgb, var(--reflect) 40%, transparent);
+    width: 100%;
+    padding: 1rem 0 2rem;
+  }
+
+  .memory-lab {
+    height: calc(100svh - 8rem);
+    min-height: 34rem;
+    overflow: hidden;
+    color: var(--lab-text);
+    background: var(--lab-bg);
+    border: 1px solid var(--lab-border);
+    border-radius: 0.8rem;
+    box-shadow: 0 1.5rem 4rem var(--lab-shadow);
+  }
+
+  .lab-header {
+    display: grid;
+    grid-template-columns: minmax(17rem, auto) minmax(20rem, 1fr) auto;
+    gap: 2rem;
+    align-items: center;
+    height: 5.2rem;
+    padding: 0 1.25rem;
+    color: var(--lab-text);
+    background:
+      radial-gradient(circle at 25% -100%, var(--retain-glow), transparent 45%),
+      var(--lab-surface);
+    border-bottom: 1px solid var(--lab-border);
+  }
+
+  .lab-header h1,
+  .lab-header p {
+    margin: 0;
+  }
+
+  .lab-header h1 {
+    margin-top: 0.1rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 3vw, 2.1rem);
+  }
+
+  .lab-header .eyebrow {
+    color: var(--retain);
+    font-size: 0.62rem;
+  }
+
+  .lab-header > p {
+    max-width: 32rem;
+    color: var(--lab-muted);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .lab-status {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--lab-muted);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+  }
+
+  .lab-status > span {
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--retain);
+    border-radius: 50%;
+    box-shadow: 0 0 0.75rem var(--retain);
+  }
+
+  .lab-workspace {
+    display: grid;
+    grid-template-columns: 14.5rem minmax(0, 1fr) 17rem;
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100% - 10.2rem);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .scenario-panel,
+  .inspector-panel {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    color: var(--lab-text);
+    background: var(--lab-surface);
+  }
+
+  .scenario-panel {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--lab-border);
+  }
+
+  .scenario-heading {
+    padding: 1rem;
+    border-bottom: 1px solid var(--lab-border);
+  }
+
+  .scenario-heading > span,
+  .inspector-panel > header > span {
+    color: var(--retain);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .scenario-heading h2 {
+    margin: 0.3rem 0 0.45rem;
+    font-size: 1.3rem;
+  }
+
+  .scenario-heading p {
+    margin: 0;
+    color: var(--lab-muted);
+    font-size: 0.72rem;
+    line-height: 1.5;
+  }
+
+  .command-sequence {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0.75rem;
+    list-style: none;
+  }
+
+  .command-sequence button {
+    display: grid;
+    grid-template-columns: 1.4rem minmax(0, 1fr) auto;
+    gap: 0.45rem;
+    align-items: center;
+    width: 100%;
+    padding: 0.65rem;
+    color: var(--lab-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    background: var(--lab-panel);
+    border: 1px solid var(--lab-border);
+    border-radius: 0.45rem;
+    transition:
+      border-color 160ms ease,
+      background 160ms ease,
+      transform 160ms ease;
+  }
+
+  .command-sequence button:hover {
+    background: var(--lab-panel-strong);
+    border-color: var(--retain);
+    transform: translateX(0.15rem);
+  }
+
+  .command-sequence button[data-complete='true'] {
+    border-color: color-mix(in srgb, var(--retain) 45%, transparent);
+  }
+
+  .command-sequence button[data-complete='true'] > span {
+    color: transparent;
+  }
+
+  .command-sequence button[data-complete='true'] > span::after {
+    color: var(--retain);
+    content: '✓';
+  }
+
+  .command-sequence button > span {
+    color: var(--lab-faint);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+  }
+
+  .command-sequence .command-meta {
+    display: grid;
+    min-width: 0;
+  }
+
+  .command-sequence small {
+    color: var(--lab-muted);
+    font-size: 0.62rem;
+  }
+
+  .command-sequence code {
+    overflow: hidden;
+    color: var(--lab-text);
+    font-size: 0.66rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .command-sequence b {
+    color: var(--lab-faint);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+  }
+
+  .reset-button {
+    margin: auto 0.75rem 0.75rem;
+    padding: 0.6rem;
+    color: var(--lab-muted);
+    font: inherit;
+    font-size: 0.68rem;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--lab-border);
+    border-radius: 0.4rem;
+  }
+
+  .reset-button:hover {
+    color: var(--lab-text);
+    border-color: var(--lab-border-strong);
+  }
+
+  .graph-panel {
+    display: grid;
+    grid-template-rows: 2.8rem minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    color: var(--lab-text);
+    background: var(--lab-bg);
+  }
+
+  .graph-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    padding: 0 0.9rem;
+    color: var(--lab-muted);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    background: var(--lab-surface);
+    border-bottom: 1px solid var(--lab-border);
+  }
+
+  .graph-header > div {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+  }
+
+  .graph-header strong {
+    color: var(--lab-text);
+  }
+
+  .graph-actions {
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+  }
+
+  .graph-actions button {
+    display: none;
+    padding: 0.25rem 0.45rem;
+    color: var(--retain);
+    font: inherit;
+    cursor: pointer;
+    background: var(--retain-soft);
+    border: 1px solid var(--retain);
+    border-radius: 0.3rem;
+  }
+
+  .bank-light {
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--retain);
+    border-radius: 50%;
+  }
+
+  .graph-canvas {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at 50% 48%,
+        color-mix(in srgb, var(--retain) 9%, transparent),
+        transparent 22%
+      ),
+      linear-gradient(
+        color-mix(in srgb, var(--lab-muted) 8%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--lab-muted) 8%, transparent) 1px,
+        transparent 1px
+      ),
+      var(--lab-bg);
+    background-size: auto, 2rem 2rem, 2rem 2rem, auto;
+  }
+
+  .graph-canvas::before {
+    position: absolute;
+    inset: 12%;
+    pointer-events: none;
+    content: '';
+    border: 1px dashed color-mix(in srgb, var(--retain) 18%, transparent);
+    border-radius: 50%;
+  }
+
+  .graph-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .graph-lines :global(line) {
+    vector-effect: non-scaling-stroke;
+    stroke: var(--lab-border-strong);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    transition:
+      stroke 260ms ease,
+      opacity 260ms ease;
+  }
+
+  .graph-canvas[data-mode='recall'] .graph-lines :global(line) {
+    stroke: color-mix(in srgb, var(--recall) 70%, transparent);
+  }
+
+  .bank-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 3;
+    display: none;
+    width: 5.4rem;
+    height: 5.4rem;
+    align-content: center;
+    color: var(--lab-text);
+    text-align: center;
+    background:
+      radial-gradient(
+        circle,
+        color-mix(in srgb, var(--retain-soft) 72%, var(--retain)) 0 48%,
+        var(--retain-soft) 49% 62%,
+        transparent 63%
+      );
+    border: 1px solid color-mix(in srgb, var(--retain) 55%, transparent);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 0.8rem color-mix(in srgb, var(--retain) 5%, transparent),
+      0 0 2rem color-mix(in srgb, var(--retain) 18%, transparent);
+    transform: translate(-50%, -50%);
+  }
+
+  .bank-core.visible {
+    display: grid;
+    animation: core-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .bank-core span,
+  .bank-core strong {
+    font-family: var(--font-mono);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .bank-core span {
+    color: var(--lab-muted);
+    font-size: 0.48rem;
+    letter-spacing: 0.1em;
+  }
+
+  .bank-core strong {
+    font-size: 0.76rem;
+  }
+
+  .empty-bank {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    display: grid;
+    gap: 0.4rem;
+    justify-items: center;
+    width: 17rem;
+    color: var(--lab-muted);
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+
+  .empty-bank[hidden],
+  .strategy-legend[hidden] {
+    display: none;
+  }
+
+  .empty-bank strong {
+    color: var(--lab-text);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+  }
+
+  .empty-bank span {
+    font-size: 0.74rem;
+  }
+
+  .empty-bank code {
+    color: var(--retain);
+  }
+
+  .empty-orbit {
+    width: 5rem;
+    height: 5rem;
+    margin-bottom: 0.4rem;
+    border: 1px dashed var(--lab-border-strong);
+    border-radius: 50%;
+  }
+
+  .empty-orbit::after {
+    display: block;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin: -0.28rem auto 0;
+    content: '';
+    background: var(--retain);
+    border-radius: 50%;
+    box-shadow: 0 0 0.8rem var(--retain);
+  }
+
+  .node-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .node-layer :global(.memory-node) {
+    position: absolute;
+    width: min(11rem, 25%);
+    padding: 0.55rem 0.65rem;
+    color: var(--lab-text);
+    font: inherit;
+    font-size: 0.65rem;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    pointer-events: auto;
+    background: color-mix(in srgb, var(--lab-surface) 94%, transparent);
+    border: 1px solid var(--lab-border-strong);
+    border-radius: 0.45rem;
+    box-shadow: 0 0.6rem 1.5rem var(--lab-shadow);
+    transform: translate(-50%, -50%);
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      opacity 180ms ease,
+      transform 180ms ease;
+  }
+
+  .node-layer :global(.memory-node:hover),
+  .node-layer :global(.memory-node.selected) {
+    z-index: 2;
+    border-color: var(--retain);
+    box-shadow: 0 0 1.4rem var(--retain-glow);
+    transform: translate(-50%, -50%) scale(1.035);
+  }
+
+  .node-layer :global(.memory-node.is-new) {
+    animation: node-arrive 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .node-layer :global(.memory-node.is-revised) {
+    border-color: var(--reflect);
+    animation: observation-revise 760ms ease-out both;
+  }
+
+  .node-layer :global(.memory-node.is-hit) {
+    border-color: var(--recall);
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--recall) 20%, transparent),
+      0 0 1.5rem var(--recall-glow);
+  }
+
+  .node-layer :global(.memory-node.dimmed) {
+    opacity: 0.32;
+  }
+
+  .node-layer :global(.memory-node .node-type) {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--lab-muted);
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .node-layer :global(.memory-node.entity) {
+    width: auto;
+    padding: 0.4rem 0.65rem;
+    color: var(--lab-text);
+    font-family: var(--font-mono);
+    background: var(--retain-soft);
+    border-color: var(--retain);
+    border-radius: 2rem;
+  }
+
+  .node-layer :global(.memory-node.observation) {
+    width: min(13rem, 30%);
+    background: color-mix(in srgb, var(--retain-soft) 78%, var(--lab-surface));
+    border-color: var(--retain);
+  }
+
+  .node-layer :global(.memory-node.observation .node-type) {
+    color: var(--retain);
+  }
+
+  .node-layer :global(.memory-node.exception) {
+    border-left: 3px solid var(--reflect);
+  }
+
+  .node-layer :global(.memory-node .version) {
+    float: right;
+    padding: 0.05rem 0.3rem;
+    color: var(--retain-contrast);
+    font-family: var(--font-mono);
+    font-size: 0.48rem;
+    background: var(--reflect);
+    border-radius: 2rem;
+  }
+
+  .recall-effect {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .scan {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: none;
+    width: 8rem;
+    height: 8rem;
+    border: 1px solid var(--recall);
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+
+  .recall-effect.active .scan {
+    display: block;
+    animation: scan-out 900ms ease-out both;
+  }
+
+  .recall-effect.active .scan-keyword {
+    animation-delay: 100ms;
+  }
+
+  .recall-effect.active .scan-graph {
+    animation-delay: 200ms;
+  }
+
+  .recall-effect.active .scan-temporal {
+    animation-delay: 300ms;
+  }
+
+  .strategy-legend {
+    position: absolute;
+    top: 0.8rem;
+    left: 50%;
+    z-index: 6;
+    display: flex;
+    gap: 0.35rem;
+    transform: translateX(-50%);
+  }
+
+  .strategy-legend span {
+    padding: 0.18rem 0.4rem;
+    color: var(--lab-text);
+    font-family: var(--font-mono);
+    font-size: 0.48rem;
+    background: var(--recall-soft);
+    border: 1px solid var(--recall);
+    border-radius: 2rem;
+  }
+
+  .graph-toast {
+    position: absolute;
+    bottom: 0.8rem;
+    left: 50%;
+    z-index: 7;
+    padding: 0.35rem 0.65rem;
+    color: var(--lab-muted);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    background: color-mix(in srgb, var(--lab-bg) 88%, transparent);
+    border: 1px solid var(--lab-border);
+    border-radius: 2rem;
+    transform: translateX(-50%);
+  }
+
+  .inspector-panel {
+    display: grid;
+    grid-template-rows: 2.8rem minmax(0, 1fr);
+    border-left: 1px solid var(--lab-border);
+  }
+
+  .inspector-panel > header {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0 0.9rem;
+    background: var(--lab-surface);
+    border-bottom: 1px solid var(--lab-border);
+  }
+
+  .inspector-panel > header > div {
+    display: grid;
+    min-width: 0;
+  }
+
+  .inspector-panel > header strong {
+    overflow: hidden;
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .inspector-panel > header button {
+    display: none;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    color: var(--lab-muted);
+    font: inherit;
+    font-size: 1.15rem;
+    cursor: pointer;
+    background: var(--lab-panel);
+    border: 1px solid var(--lab-border);
+    border-radius: 50%;
+  }
+
+  .inspector-content {
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.9rem;
+  }
+
+  .inspector-empty {
+    display: grid;
+    height: 100%;
+    align-content: center;
+    justify-items: center;
+    color: var(--lab-muted);
+    text-align: center;
+  }
+
+  .inspector-empty > span {
+    color: var(--retain);
+    font-size: 2.3rem;
+  }
+
+  .inspector-empty p {
+    max-width: 13rem;
+    font-size: 0.72rem;
+  }
+
+  .inspector-content :global(.inspect-card) {
+    animation: inspector-in 300ms ease-out both;
+  }
+
+  .inspector-content :global(.inspect-badge) {
+    display: inline-flex;
+    padding: 0.18rem 0.4rem;
+    color: var(--retain);
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--retain-soft);
+    border-radius: 2rem;
+  }
+
+  .inspector-content :global(h3) {
+    margin: 0.65rem 0;
+    font-size: 1.2rem;
+  }
+
+  .inspector-content :global(p) {
+    color: var(--lab-muted);
+    font-size: 0.72rem;
+    line-height: 1.55;
+  }
+
+  .inspector-content :global(dl) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.45rem 0.6rem;
+    margin-top: 1rem;
+    font-size: 0.65rem;
+  }
+
+  .inspector-content :global(dt) {
+    color: var(--lab-muted);
+    font-family: var(--font-mono);
+  }
+
+  .inspector-content :global(dd) {
+    margin: 0;
+    color: var(--lab-text);
+  }
+
+  .inspector-content :global(.source-quote) {
+    margin-top: 1rem;
+    padding: 0.7rem;
+    color: var(--lab-text);
+    font-size: 0.68rem;
+    line-height: 1.5;
+    background: var(--lab-bg);
+    border-left: 2px solid var(--retain);
+  }
+
+  .inspector-content :global(.source-list),
+  .inspector-content :global(.relationship-list),
+  .inspector-content :global(.version-history) {
+    margin-top: 1rem;
+  }
+
+  .inspector-content :global(h4) {
+    margin: 0 0 0.45rem;
+    color: var(--lab-muted);
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .inspector-content :global(blockquote) {
+    margin: 0.35rem 0 0;
+    padding: 0.55rem 0.65rem;
+    color: var(--lab-text);
+    font-size: 0.66rem;
+    line-height: 1.45;
+    background: var(--lab-bg);
+    border-left: 2px solid var(--retain);
+  }
+
+  .inspector-content :global(.relationship-list button) {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.45rem 0.55rem;
+    color: var(--lab-text);
+    font: inherit;
+    font-size: 0.62rem;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    background: var(--lab-panel);
+    border: 1px solid var(--lab-border);
+    border-radius: 0.3rem;
+  }
+
+  .inspector-content :global(.relationship-list button:hover) {
+    border-color: var(--retain);
+  }
+
+  .inspector-content :global(.version-history details) {
+    margin-top: 0.4rem;
+    background: var(--lab-panel);
+    border: 1px solid var(--lab-border);
+    border-radius: 0.3rem;
+  }
+
+  .inspector-content :global(.version-history summary) {
+    padding: 0.5rem;
+    font-size: 0.62rem;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .inspector-content :global(.version-history summary span) {
+    display: inline-block;
+    margin-right: 0.4rem;
+    padding: 0.05rem 0.28rem;
+    color: var(--retain-contrast);
+    font-family: var(--font-mono);
+    background: var(--reflect);
+    border-radius: 2rem;
+  }
+
+  .inspector-content :global(.version-history blockquote) {
+    margin: 0 0.5rem 0.5rem;
+  }
+
+  .inspector-content :global(.evidence-list) {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .inspector-content :global(.evidence-list li) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.45rem;
+    padding: 0.55rem;
+    color: var(--lab-text);
+    font-size: 0.66rem;
+    background: var(--lab-bg);
+    border: 1px solid var(--lab-border);
+    border-radius: 0.35rem;
+  }
+
+  .inspector-content :global(.evidence-list span) {
+    color: var(--recall);
+    font-family: var(--font-mono);
+  }
+
+  .inspector-content :global(.evidence-list button) {
+    padding: 0;
+    color: var(--lab-text);
+    font: inherit;
+    font-size: inherit;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+  }
+
+  .inspector-content :global(.evidence-list button:hover) {
+    color: var(--retain);
+  }
+
+  .inspector-content :global(.reflect-answer) {
+    margin-top: 0.8rem;
+    padding: 0.8rem;
+    color: var(--lab-text);
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    background: var(--reflect-soft);
+    border-left: 2px solid var(--reflect);
+  }
+
+  .inspector-content :global(.citation-list) {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .inspector-content :global(.citation-list button) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.5rem;
+    color: var(--lab-text);
+    font: inherit;
+    font-size: 0.62rem;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    background: var(--lab-panel);
+    border: 1px solid var(--lab-border);
+    border-radius: 0.3rem;
+  }
+
+  .inspector-content :global(.citation-list button:hover) {
+    border-color: var(--reflect);
+  }
+
+  .inspector-content :global(.citation-list span) {
+    color: var(--reflect);
+    font-family: var(--font-mono);
+  }
+
+  .command-console {
+    display: grid;
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+    height: 5rem;
+    color: var(--lab-text);
+    background: var(--lab-bg);
+    border-top: 1px solid var(--lab-border);
+  }
+
+  .console-history {
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+    align-content: center;
+    overflow: hidden;
+    padding: 0 0.9rem;
+    border-right: 1px solid var(--lab-border);
+  }
+
+  .console-history > :global(span) {
+    color: var(--retain);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .console-history :global(p) {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0.15rem 0 0;
+    color: var(--lab-muted);
+    font-size: 0.62rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .console-history :global(code) {
+    color: var(--lab-text);
+  }
+
+  .command-console form {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.6rem;
+    align-items: center;
+    padding: 0.8rem;
+  }
+
+  .command-console label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .prompt {
+    color: var(--retain);
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+    text-shadow: 0 0 0.8rem var(--retain);
+  }
+
+  .command-console input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.7rem 0.8rem;
+    color: var(--lab-text);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    background: var(--lab-panel);
+    border: 1px solid var(--lab-border-strong);
+    border-radius: 0.4rem;
+    caret-color: var(--retain);
+  }
+
+  .command-console input:focus {
+    border-color: var(--retain);
+    outline: 2px solid color-mix(in srgb, var(--retain) 16%, transparent);
+    box-shadow: 0 0 1.2rem color-mix(in srgb, var(--retain) 10%, transparent);
+  }
+
+  .command-console form button {
+    padding: 0.7rem 1rem;
+    color: var(--retain-contrast);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--retain);
+    border: 0;
+    border-radius: 0.4rem;
+  }
+
+  .no-script {
+    padding: 1rem;
+    color: var(--text-muted);
+  }
+
+  @keyframes core-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+    }
+  }
+
+  @keyframes node-arrive {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.45);
+    }
+    65% {
+      border-color: var(--retain);
+      box-shadow: 0 0 1.5rem var(--retain-glow);
+    }
+  }
+
+  @keyframes observation-revise {
+    0%,
+    100% {
+      transform: translate(-50%, -50%);
+    }
+    25% {
+      transform: translate(-51%, -50%) rotate(-0.5deg);
+    }
+    50% {
+      box-shadow: 0 0 2rem var(--reflect-glow);
+      transform: translate(-49%, -50%) rotate(0.5deg);
+    }
+  }
+
+  @keyframes scan-out {
+    0% {
+      opacity: 0.8;
+      transform: translate(-50%, -50%) scale(0.25);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(4.8);
+    }
+  }
+
+  @keyframes inspector-in {
+    from {
+      opacity: 0;
+      transform: translateX(0.5rem);
+    }
+  }
+
+  @media (max-width: 62rem) {
+    .lab-header {
+      grid-template-columns: 1fr auto;
+      min-height: 5rem;
+      padding-block: 0.8rem;
+    }
+
+    .lab-header > p {
+      display: none;
+    }
+
+    .lab-workspace {
+      position: relative;
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+
+    .inspector-panel {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 12;
+      display: grid;
+      width: min(20rem, calc(100% - 12rem));
+      visibility: hidden;
+      border-left: 1px solid var(--lab-border);
+      box-shadow: -1rem 0 2rem var(--lab-shadow);
+      transform: translateX(100%);
+      transition:
+        visibility 180ms ease,
+        transform 180ms ease;
+    }
+
+    .inspector-panel.open {
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    .graph-actions button,
+    .inspector-panel > header button {
+      display: block;
+    }
+
+    .command-console {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 42rem) {
+    .lab-page {
+      padding-top: 0.5rem;
+    }
+
+    .lab-header {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .lab-status {
+      display: none;
+    }
+
+    .lab-workspace {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 31rem;
+      height: auto;
+      overflow: visible;
+    }
+
+    .memory-lab {
+      height: auto;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    .scenario-panel {
+      border-right: 0;
+      border-bottom: 1px solid var(--lab-border);
+    }
+
+    .scenario-heading {
+      display: none;
+    }
+
+    .command-sequence {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .reset-button {
+      margin-top: 0;
+    }
+
+    .graph-panel {
+      height: 31rem;
+    }
+
+    .inspector-panel {
+      top: auto;
+      bottom: 0;
+      width: 100%;
+      height: 31rem;
+    }
+
+    .command-console {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+
+    .console-history {
+      min-height: 3rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--lab-border);
+    }
+
+    .node-layer :global(.memory-node) {
+      width: min(9rem, 32%);
+      font-size: 0.58rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bank-core.visible,
+    .node-layer :global(.memory-node),
+    .recall-effect.active .scan,
+    .inspector-content :global(.inspect-card),
+    .inspector-panel {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  type Episode = 'day-1' | 'day-30';
+
+  interface MemoryNode {
+    id: string;
+    type: 'fact' | 'entity' | 'observation' | 'exception';
+    label: string;
+    text: string;
+    x: number;
+    y: number;
+    source: string;
+    sources?: string[];
+    occurred: string;
+    learned: string;
+    version?: number;
+  }
+
+  interface LabState {
+    retained: Episode[];
+    mode: 'idle' | 'node' | 'recall' | 'reflect';
+    selectedId: string | null;
+    lastAdded: string[];
+    observationRevised: boolean;
+    commands: string[];
+    message: string;
+  }
+
+  type LabAction =
+    | { type: 'RETAIN'; episode: Episode; command: string }
+    | { type: 'RECALL'; command: string }
+    | { type: 'REFLECT'; command: string }
+    | { type: 'SELECT'; id: string }
+    | { type: 'RESET' };
+
+  const initialState: LabState = {
+    retained: [],
+    mode: 'idle',
+    selectedId: null,
+    lastAdded: [],
+    observationRevised: false,
+    commands: [],
+    message: 'Ready for a command',
+  };
+
+  const baseNodes: Record<string, MemoryNode> = {
+    redux: {
+      id: 'redux',
+      type: 'entity',
+      label: 'Entity',
+      text: 'Redux',
+      x: 35,
+      y: 17,
+      source: 'Resolved across both conversations',
+      occurred: 'Ongoing',
+      learned: 'Day 1',
+    },
+    'fact-redux': {
+      id: 'fact-redux',
+      type: 'fact',
+      label: 'World fact',
+      text: 'The team defaults to Redux.',
+      x: 19,
+      y: 36,
+      source: '“Redux is our default.”',
+      occurred: 'Day 1',
+      learned: 'Day 1',
+    },
+    'reason-familiar': {
+      id: 'reason-familiar',
+      type: 'fact',
+      label: 'Reason',
+      text: 'The team knows Redux well.',
+      x: 23,
+      y: 72,
+      source: '“The team knows it well.”',
+      occurred: 'Day 1',
+      learned: 'Day 1',
+    },
+    zustand: {
+      id: 'zustand',
+      type: 'entity',
+      label: 'Entity',
+      text: 'Zustand',
+      x: 64,
+      y: 16,
+      source: 'Resolved from the second conversation',
+      occurred: 'Ongoing',
+      learned: 'Day 30',
+    },
+    'fact-zustand': {
+      id: 'fact-zustand',
+      type: 'fact',
+      label: 'World fact',
+      text: 'New applications moved to Zustand.',
+      x: 48,
+      y: 79,
+      source: '“We switched new apps to Zustand.”',
+      occurred: 'Day 30',
+      learned: 'Day 30',
+    },
+    exception: {
+      id: 'exception',
+      type: 'exception',
+      label: 'Exception',
+      text: 'The legacy admin app remains on Redux.',
+      x: 79,
+      y: 75,
+      source: '“Keep Redux for the legacy admin app.”',
+      occurred: 'Day 30',
+      learned: 'Day 30',
+    },
+  };
+
+  const getObservation = (retained: Episode[]): MemoryNode | null => {
+    const hasDay1 = retained.includes('day-1');
+    const hasDay30 = retained.includes('day-30');
+    if (!hasDay1 && !hasDay30) return null;
+    if (hasDay1 && hasDay30) {
+      return {
+        id: 'observation',
+        type: 'observation',
+        label: 'Observation',
+        text: 'The team previously defaulted to Redux, but now prefers Zustand for new applications while preserving Redux in the legacy app.',
+        x: 79,
+        y: 40,
+        source: 'Synthesized from five facts across two conversations',
+        sources: [
+          '“Redux is our default.”',
+          '“The team knows it well.”',
+          '“We switched new apps to Zustand.”',
+          '“Keep Redux for the legacy admin app.”',
+        ],
+        occurred: 'Day 1 → Day 30',
+        learned: 'Updated Day 30',
+        version: 2,
+      };
+    }
+    if (hasDay1) {
+      return {
+        id: 'observation',
+        type: 'observation',
+        label: 'Observation',
+        text: 'The team prefers Redux because it is familiar.',
+        x: 78,
+        y: 40,
+        source: 'Synthesized from two facts in the first conversation',
+        sources: ['“Redux is our default.”', '“The team knows it well.”'],
+        occurred: 'Day 1',
+        learned: 'Day 1',
+        version: 1,
+      };
+    }
+    return {
+      id: 'observation',
+      type: 'observation',
+      label: 'Observation',
+      text: 'The team prefers Zustand for new applications while maintaining Redux in the legacy app.',
+      x: 78,
+      y: 40,
+      source: 'Synthesized from the second conversation',
+      sources: [
+        '“We switched new apps to Zustand.”',
+        '“Keep Redux for the legacy admin app.”',
+      ],
+      occurred: 'Day 30',
+      learned: 'Day 30',
+      version: 1,
+    };
+  };
+
+  const getNodes = (state: LabState): MemoryNode[] => {
+    const nodes: MemoryNode[] = [];
+    if (state.retained.includes('day-1')) {
+      nodes.push(baseNodes.redux, baseNodes['fact-redux'], baseNodes['reason-familiar']);
+    }
+    if (state.retained.includes('day-30')) {
+      if (!nodes.some((node) => node.id === 'redux')) nodes.push(baseNodes.redux);
+      nodes.push(baseNodes.zustand, baseNodes['fact-zustand'], baseNodes.exception);
+    }
+    const observation = getObservation(state.retained);
+    if (observation) nodes.push(observation);
+    return nodes;
+  };
+
+  const reduce = (state: LabState, action: LabAction): LabState => {
+    if (action.type === 'RESET') return { ...initialState };
+    if (action.type === 'SELECT') {
+      return { ...state, mode: 'node', selectedId: action.id, message: 'Memory selected' };
+    }
+    if (action.type === 'RETAIN') {
+      if (state.retained.includes(action.episode)) {
+        return {
+          ...state,
+          mode: 'node',
+          selectedId: 'observation',
+          lastAdded: [],
+          observationRevised: false,
+          commands: [...state.commands, action.command],
+          message: `${action.episode} is already retained`,
+        };
+      }
+      const previousObservation = getObservation(state.retained);
+      const retained = [...state.retained, action.episode];
+      const added =
+        action.episode === 'day-1'
+          ? ['redux', 'fact-redux', 'reason-familiar', 'observation']
+          : ['redux', 'zustand', 'fact-zustand', 'exception', 'observation'];
+      return {
+        ...state,
+        retained,
+        mode: 'node',
+        selectedId: 'observation',
+        lastAdded: added,
+        observationRevised: Boolean(previousObservation),
+        commands: [...state.commands, action.command],
+        message: previousObservation
+          ? 'Observation revised—history preserved'
+          : 'Facts extracted and observation created',
+      };
+    }
+    if (action.type === 'RECALL') {
+      return {
+        ...state,
+        mode: 'recall',
+        selectedId: null,
+        lastAdded: [],
+        observationRevised: false,
+        commands: [...state.commands, action.command],
+        message: state.retained.length
+          ? 'Four retrieval strategies searching'
+          : 'No memories available to recall',
+      };
+    }
+    return {
+      ...state,
+      mode: 'reflect',
+      selectedId: null,
+      lastAdded: [],
+      observationRevised: false,
+      commands: [...state.commands, action.command],
+      message: state.retained.length
+        ? 'Answer grounded in retained evidence'
+        : 'Reflect has no evidence yet',
+    };
+  };
+
+  const lab = document.querySelector<HTMLElement>('[data-memory-lab]');
+
+  if (lab) {
+    const nodeLayer = lab.querySelector<HTMLElement>('[data-node-layer]');
+    const lineLayer = lab.querySelector<SVGGElement>('[data-graph-lines]');
+    const canvas = lab.querySelector<HTMLElement>('[data-graph-canvas]');
+    const emptyBank = lab.querySelector<HTMLElement>('[data-empty-bank]');
+    const bankCore = lab.querySelector<HTMLElement>('[data-bank-core]');
+    const memoryCount = lab.querySelector<HTMLElement>('[data-memory-count]');
+    const inspectorTitle = lab.querySelector<HTMLElement>('[data-inspector-title]');
+    const inspectorContent = lab.querySelector<HTMLElement>('[data-inspector-content]');
+    const inspectorPanel = lab.querySelector<HTMLElement>('[data-inspector-panel]');
+    const inspectorToggle =
+      lab.querySelector<HTMLButtonElement>('[data-inspector-toggle]');
+    const inspectorClose =
+      lab.querySelector<HTMLButtonElement>('[data-inspector-close]');
+    const toast = lab.querySelector<HTMLElement>('[data-graph-toast]');
+    const recallEffect = lab.querySelector<HTMLElement>('[data-recall-effect]');
+    const strategyLegend = lab.querySelector<HTMLElement>('[data-strategy-legend]');
+    const history = lab.querySelector<HTMLElement>('[data-console-history]');
+    const form = lab.querySelector<HTMLFormElement>('[data-command-form]');
+    const input = lab.querySelector<HTMLInputElement>('[data-command-input]');
+    const commandButtons = [
+      ...lab.querySelectorAll<HTMLButtonElement>('[data-command]'),
+    ];
+    const compactInspector = window.matchMedia('(max-width: 62rem)');
+
+    let state = { ...initialState };
+    let inspectorOpen = false;
+
+    const connectionsFor = (nodes: MemoryNode[]) => {
+      const ids = new Set(nodes.map((node) => node.id));
+      const connections = [
+        ['fact-redux', 'redux'],
+        ['reason-familiar', 'redux'],
+        ['fact-zustand', 'zustand'],
+        ['exception', 'redux'],
+        ['observation', 'redux'],
+        ['observation', 'zustand'],
+        ['observation', 'fact-redux'],
+        ['observation', 'fact-zustand'],
+        ['observation', 'exception'],
+      ];
+      return connections.filter(([from, to]) => ids.has(from) && ids.has(to));
+    };
+
+    const setInspectorOpen = (open: boolean) => {
+      inspectorOpen = open;
+      inspectorPanel?.classList.toggle('open', open);
+      inspectorToggle?.setAttribute('aria-expanded', String(open));
+      if (compactInspector.matches) {
+        inspectorPanel?.setAttribute('aria-hidden', String(!open));
+      } else {
+        inspectorPanel?.removeAttribute('aria-hidden');
+      }
+    };
+
+    const revealInspector = () => {
+      if (compactInspector.matches) setInspectorOpen(true);
+    };
+
+    const bindInspectorLinks = () => {
+      for (const button of lab.querySelectorAll<HTMLButtonElement>('[data-inspect-node]')) {
+        button.addEventListener('click', () => {
+          const id = button.dataset.inspectNode;
+          if (id) dispatch({ type: 'SELECT', id });
+        });
+      }
+    };
+
+    const inspectNode = (node: MemoryNode, nodes: MemoryNode[]) => {
+      if (!inspectorTitle || !inspectorContent) return;
+      const relatedIds = new Set(
+        connectionsFor(nodes).flatMap(([from, to]) => {
+          if (from === node.id) return [to];
+          if (to === node.id) return [from];
+          return [];
+        }),
+      );
+      const related = nodes.filter((candidate) => relatedIds.has(candidate.id));
+      const sources = node.sources ?? [node.source];
+      const versionHistory =
+        node.id === 'observation' && node.version === 2
+          ? [getObservation(['day-1']), node].filter(
+              (version): version is MemoryNode => Boolean(version),
+            )
+          : [];
+      inspectorTitle.textContent = node.text;
+      inspectorContent.innerHTML = `
+        <article class="inspect-card">
+          <span class="inspect-badge">${node.label}</span>
+          <h3>${node.text}</h3>
+          <p>${node.type === 'observation'
+            ? 'A consolidated pattern synthesized from supporting facts. Its earlier evidence remains available.'
+            : 'A structured memory retained from the source conversation.'}</p>
+          <dl>
+            <dt>Occurred</dt><dd>${node.occurred}</dd>
+            <dt>Learned</dt><dd>${node.learned}</dd>
+          </dl>
+          <section class="source-list" aria-label="Source sentences">
+            <h4>Source sentences</h4>
+            ${sources.map((source) => `<blockquote>${source}</blockquote>`).join('')}
+          </section>
+          ${
+            related.length
+              ? `<section class="relationship-list" aria-label="Connected memories">
+                  <h4>Connected memories</h4>
+                  ${related
+                    .map(
+                      (relatedNode) =>
+                        `<button type="button" data-inspect-node="${relatedNode.id}">${relatedNode.text}</button>`,
+                    )
+                    .join('')}
+                </section>`
+              : ''
+          }
+          ${
+            versionHistory.length
+              ? `<section class="version-history" aria-label="Observation version history">
+                  <h4>Version history</h4>
+                  ${versionHistory
+                    .map(
+                      (version, index) => `
+                        <details ${index === versionHistory.length - 1 ? 'open' : ''}>
+                          <summary><span>v${version.version}</span>${version.text}</summary>
+                          ${(version.sources ?? [version.source])
+                            .map((source) => `<blockquote>${source}</blockquote>`)
+                            .join('')}
+                        </details>
+                      `,
+                    )
+                    .join('')}
+                </section>`
+              : ''
+          }
+        </article>
+      `;
+      bindInspectorLinks();
+      revealInspector();
+    };
+
+    const renderRecall = (nodes: MemoryNode[]) => {
+      if (!inspectorTitle || !inspectorContent) return;
+      inspectorTitle.textContent = 'Ranked evidence';
+      const ranked = nodes.filter((node) =>
+        ['observation', 'fact-zustand', 'exception', 'fact-redux'].includes(node.id),
+      );
+      if (!ranked.length) {
+        inspectorContent.innerHTML = `
+          <article class="inspect-card">
+            <span class="inspect-badge">Recall</span>
+            <h3>No evidence found</h3>
+            <p>The bank is empty. Retain a conversation and run recall again.</p>
+          </article>
+        `;
+        revealInspector();
+        return;
+      }
+      inspectorContent.innerHTML = `
+        <article class="inspect-card">
+          <span class="inspect-badge">Recall</span>
+          <h3>“new app”</h3>
+          <p>Consensus across semantic, keyword, graph, and temporal retrieval.</p>
+          <ol class="evidence-list">
+            ${ranked
+              .map(
+                (node, index) =>
+                  `<li><span>${String(index + 1).padStart(2, '0')}</span><button type="button" data-inspect-node="${node.id}">${node.text}</button></li>`,
+              )
+              .join('')}
+          </ol>
+        </article>
+      `;
+      bindInspectorLinks();
+      revealInspector();
+    };
+
+    const renderReflect = (nodes: MemoryNode[]) => {
+      if (!inspectorTitle || !inspectorContent) return;
+      inspectorTitle.textContent = 'Grounded answer';
+      const hasDay30 = state.retained.includes('day-30');
+      const hasDay1 = state.retained.includes('day-1');
+      let answer = 'I do not have retained evidence for this decision yet.';
+      let citedIds: string[] = [];
+      if (hasDay30) {
+        answer =
+          'Use Zustand for the new application [1]. Keep Redux only where the legacy admin app still depends on it [2].';
+        citedIds = ['fact-zustand', 'exception'];
+      } else if (hasDay1) {
+        answer =
+          'The available evidence supports Redux because the team already knows it well [1].';
+        citedIds = ['fact-redux'];
+      }
+      const citations = citedIds
+        .map((id) => nodes.find((node) => node.id === id))
+        .filter((node): node is MemoryNode => Boolean(node));
+      inspectorContent.innerHTML = `
+        <article class="inspect-card">
+          <span class="inspect-badge">Reflect</span>
+          <h3>What should we use?</h3>
+          <div class="reflect-answer">${answer}</div>
+          ${
+            citations.length
+              ? `<ol class="citation-list" aria-label="Answer citations">
+                  ${citations
+                    .map(
+                      (node, index) => `
+                        <li>
+                          <button type="button" data-inspect-node="${node.id}">
+                            <span>[${index + 1}]</span>
+                            <q>${node.source.replace(/^“|”$/g, '')}</q>
+                          </button>
+                        </li>
+                      `,
+                    )
+                    .join('')}
+                </ol>`
+              : '<p>No citations were available.</p>'
+          }
+        </article>
+      `;
+      bindInspectorLinks();
+      revealInspector();
+    };
+
+    const renderHistory = (labelText: string, messageText: string, commandText?: string) => {
+      if (!history) return;
+      const label = document.createElement('span');
+      label.textContent = labelText;
+      const message = document.createElement('p');
+      if (commandText) {
+        const command = document.createElement('code');
+        command.textContent = `› ${commandText}`;
+        message.append(command, ` — ${messageText}`);
+      } else {
+        message.textContent = messageText;
+      }
+      history.replaceChildren(label, message);
+    };
+
+    const render = () => {
+      const nodes = getNodes(state);
+      const hitIds = new Set(['observation', 'fact-zustand', 'exception', 'fact-redux']);
+      if (emptyBank) emptyBank.hidden = nodes.length > 0;
+      bankCore?.classList.toggle('visible', nodes.length > 0);
+      if (memoryCount) {
+        memoryCount.textContent = `${nodes.length} ${nodes.length === 1 ? 'memory' : 'memories'}`;
+      }
+      if (canvas) canvas.dataset.mode = state.mode;
+      if (toast) toast.textContent = state.message;
+      if (strategyLegend) strategyLegend.hidden = state.mode !== 'recall';
+
+      if (nodeLayer) {
+        nodeLayer.innerHTML = nodes
+          .map((node) => {
+            const classes = [
+              'memory-node',
+              node.type,
+              state.selectedId === node.id ? 'selected' : '',
+              state.lastAdded.includes(node.id) ? 'is-new' : '',
+              state.observationRevised && node.id === 'observation' ? 'is-revised' : '',
+              state.mode === 'recall' && hitIds.has(node.id) ? 'is-hit' : '',
+              state.mode === 'recall' && !hitIds.has(node.id) ? 'dimmed' : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            return `
+              <button
+                type="button"
+                class="${classes}"
+                data-node-id="${node.id}"
+                style="left:${node.x}%;top:${node.y}%"
+              >
+                ${node.type === 'entity' ? '' : `<span class="node-type">${node.label}${node.version ? `<b class="version">v${node.version}</b>` : ''}</span>`}
+                ${node.text}
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      if (lineLayer) {
+        const nodeMap = new Map(nodes.map((node) => [node.id, node]));
+        lineLayer.innerHTML = connectionsFor(nodes)
+          .map(([fromId, toId]) => {
+            const from = nodeMap.get(fromId);
+            const to = nodeMap.get(toId);
+            if (!from || !to) return '';
+            return `<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}"></line>`;
+          })
+          .join('');
+      }
+
+      for (const button of commandButtons) {
+        const command = button.dataset.command ?? '';
+        const complete =
+          (command === 'retain day-1' && state.retained.includes('day-1')) ||
+          (command === 'retain day-30' && state.retained.includes('day-30')) ||
+          (command.startsWith('recall') &&
+            state.commands.some((entry) => entry.startsWith('recall'))) ||
+          (command.startsWith('reflect') &&
+            state.commands.some((entry) => entry.startsWith('reflect')));
+        button.dataset.complete = String(complete);
+      }
+
+      if (history) {
+        const lastCommand = state.commands.at(-1);
+        if (lastCommand) renderHistory('last command', state.message, lastCommand);
+        else renderHistory('memory-lab', 'Try the suggested command or type help.');
+      }
+
+      if (state.mode === 'node' && state.selectedId) {
+        const selected = nodes.find((node) => node.id === state.selectedId);
+        if (selected) inspectNode(selected, nodes);
+      } else if (state.mode === 'recall') {
+        renderRecall(nodes);
+      } else if (state.mode === 'reflect') {
+        renderReflect(nodes);
+      } else if (inspectorTitle && inspectorContent) {
+        inspectorTitle.textContent = 'Nothing selected';
+        inspectorContent.innerHTML = `
+          <div class="inspector-empty">
+            <span aria-hidden="true">◎</span>
+            <p>Retain a conversation, then select any node to inspect its source and connections.</p>
+          </div>
+        `;
+      }
+
+      for (const button of lab.querySelectorAll<HTMLButtonElement>('[data-node-id]')) {
+        button.addEventListener('click', () => {
+          const id = button.dataset.nodeId;
+          if (id) dispatch({ type: 'SELECT', id });
+        });
+      }
+    };
+
+    const parseCommand = (rawCommand: string): LabAction | null => {
+      const command = rawCommand.trim().toLowerCase();
+      if (command === 'retain day-1') return { type: 'RETAIN', episode: 'day-1', command };
+      if (command === 'retain day-30')
+        return { type: 'RETAIN', episode: 'day-30', command };
+      if (command.startsWith('recall')) return { type: 'RECALL', command: rawCommand.trim() };
+      if (command.startsWith('reflect')) return { type: 'REFLECT', command: rawCommand.trim() };
+      if (command === 'reset') return { type: 'RESET' };
+      return null;
+    };
+
+    const suggestNextCommand = () => {
+      if (!state.retained.includes('day-1')) return 'retain day-1';
+      if (!state.retained.includes('day-30')) return 'retain day-30';
+      if (!state.commands.some((command) => command.startsWith('recall')))
+        return 'recall "new app"';
+      if (!state.commands.some((command) => command.startsWith('reflect')))
+        return 'reflect "what should we use?"';
+      return 'reset';
+    };
+
+    const dispatch = (action: LabAction) => {
+      state = reduce(state, action);
+      if (action.type === 'RESET') setInspectorOpen(false);
+      if (action.type === 'RECALL' && recallEffect) {
+        recallEffect.classList.remove('active');
+        void recallEffect.offsetWidth;
+        recallEffect.classList.add('active');
+      } else {
+        recallEffect?.classList.remove('active');
+      }
+      render();
+      if (input && action.type !== 'SELECT') {
+        input.value = suggestNextCommand();
+      }
+    };
+
+    const execute = (command: string) => {
+      if (command.trim().toLowerCase() === 'help') {
+        renderHistory(
+          'commands',
+          'retain day-1 · retain day-30 · recall · reflect · reset',
+        );
+        return;
+      }
+      const action = parseCommand(command);
+      if (!action) {
+        renderHistory('unknown command', 'Try help or select a scenario command.');
+        return;
+      }
+      dispatch(action);
+    };
+
+    for (const button of commandButtons) {
+      button.addEventListener('click', () => {
+        const command = button.dataset.command;
+        if (command) execute(command);
+      });
+    }
+
+    lab.querySelector<HTMLButtonElement>('[data-reset]')?.addEventListener('click', () => {
+      dispatch({ type: 'RESET' });
+    });
+
+    inspectorToggle?.addEventListener('click', () => {
+      setInspectorOpen(!inspectorOpen);
+    });
+    inspectorClose?.addEventListener('click', () => setInspectorOpen(false));
+    compactInspector.addEventListener('change', () => setInspectorOpen(false));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && inspectorOpen) setInspectorOpen(false);
+    });
+
+    form?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (input) execute(input.value);
+    });
+
+    setInspectorOpen(false);
+    render();
+  }
+</script>
