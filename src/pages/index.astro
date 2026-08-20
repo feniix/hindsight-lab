@@ -1,5 +1,32 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const scenarioCommands = [
+  {
+    number: '01',
+    action: 'retain-day-1',
+    label: 'First conversation',
+    command: 'retain day-1',
+  },
+  {
+    number: '02',
+    action: 'retain-day-30',
+    label: 'Contradicting evidence',
+    command: 'retain day-30',
+  },
+  {
+    number: '03',
+    action: 'recall',
+    label: 'Search the bank',
+    command: 'recall "new app"',
+  },
+  {
+    number: '04',
+    action: 'reflect',
+    label: 'Reason with evidence',
+    command: 'reflect "what should we use?"',
+  },
+] as const;
 ---
 
 <BaseLayout
@@ -35,49 +62,32 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </div>
 
           <ol class="command-sequence">
-            <li>
-              <button type="button" data-command="retain day-1">
-                <span>01</span>
-                <span class="command-meta">
-                  <small>First conversation</small>
-                  <code>retain day-1</code>
-                </span>
-                <b aria-hidden="true">↵</b>
-              </button>
-            </li>
-            <li>
-              <button type="button" data-command="retain day-30">
-                <span>02</span>
-                <span class="command-meta">
-                  <small>Contradicting evidence</small>
-                  <code>retain day-30</code>
-                </span>
-                <b aria-hidden="true">↵</b>
-              </button>
-            </li>
-            <li>
-              <button type="button" data-command='recall "new app"'>
-                <span>03</span>
-                <span class="command-meta">
-                  <small>Search the bank</small>
-                  <code>recall "new app"</code>
-                </span>
-                <b aria-hidden="true">↵</b>
-              </button>
-            </li>
-            <li>
-              <button type="button" data-command='reflect "what should we use?"'>
-                <span>04</span>
-                <span class="command-meta">
-                  <small>Reason with evidence</small>
-                  <code>reflect "what should we use?"</code>
-                </span>
-                <b aria-hidden="true">↵</b>
-              </button>
-            </li>
+            {
+              scenarioCommands.map(({ number, action, label, command }) => (
+                <li>
+                  <button
+                    type="button"
+                    data-command={command}
+                    data-command-action={action}
+                  >
+                    <span>{number}</span>
+                    <span class="command-meta">
+                      <small>{label}</small>
+                      <code>{command}</code>
+                    </span>
+                    <b aria-hidden="true">↵</b>
+                  </button>
+                </li>
+              ))
+            }
           </ol>
 
-          <button type="button" class="reset-button" data-reset>
+          <button
+            type="button"
+            class="reset-button"
+            data-command="reset"
+            data-command-action="reset"
+          >
             Reset memory bank
           </button>
         </aside>
@@ -109,7 +119,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <div class="empty-bank" data-empty-bank>
               <div class="empty-orbit" aria-hidden="true"></div>
               <strong>The bank is empty</strong>
-              <span>Run <code>retain day-1</code> to create its first memories.</span>
+              <span>
+                Run <code>{scenarioCommands[0].command}</code> to create its first
+                memories.
+              </span>
             </div>
 
             <div class="bank-core" data-bank-core aria-hidden="true">
@@ -170,7 +183,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <input
             id="memory-command"
             data-command-input
-            value="retain day-1"
+            value={scenarioCommands[0].command}
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
@@ -1434,22 +1447,48 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     version?: number;
   }
 
-  interface LabState {
-    retained: Episode[];
-    mode: 'idle' | 'node' | 'recall' | 'reflect';
-    selectedId: string | null;
-    lastAdded: string[];
-    observationRevised: boolean;
-    commands: string[];
-    message: string;
-  }
-
   type LabAction =
     | { type: 'RETAIN'; episode: Episode; command: string }
     | { type: 'RECALL'; command: string }
     | { type: 'REFLECT'; command: string }
     | { type: 'SELECT'; id: string }
     | { type: 'RESET' };
+
+  type CommandAction =
+    | 'retain-day-1'
+    | 'retain-day-30'
+    | 'recall'
+    | 'reflect'
+    | 'reset';
+
+  interface ExecutedCommand {
+    type: Extract<LabAction, { command: string }>['type'];
+    text: string;
+  }
+
+  interface LabState {
+    retained: Episode[];
+    mode: 'idle' | 'node' | 'recall' | 'reflect';
+    selectedId: string | null;
+    lastAdded: string[];
+    observationRevised: boolean;
+    commands: ExecutedCommand[];
+    message: string;
+  }
+
+  const commandActions = [
+    'retain-day-1',
+    'retain-day-30',
+    'recall',
+    'reflect',
+    'reset',
+  ] satisfies CommandAction[];
+
+  const isCommandAction = (value: string | undefined): value is CommandAction =>
+    commandActions.some((action) => action === value);
+
+  const normalizeCommand = (command: string) =>
+    command.trim().toLowerCase().replace(/\s+/g, ' ');
 
   const initialState: LabState = {
     retained: [],
@@ -1542,7 +1581,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         text: 'The team previously defaulted to Redux, but now prefers Zustand for new applications while preserving Redux in the legacy app.',
         x: 79,
         y: 40,
-        source: 'Synthesized from five facts across two conversations',
+        source: 'Synthesized from four facts across two conversations',
         sources: [
           '“Redux is our default.”',
           '“The team knows it well.”',
@@ -1614,7 +1653,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           selectedId: 'observation',
           lastAdded: [],
           observationRevised: false,
-          commands: [...state.commands, action.command],
+          commands: [...state.commands, { type: action.type, text: action.command }],
           message: `${action.episode} is already retained`,
         };
       }
@@ -1631,7 +1670,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         selectedId: 'observation',
         lastAdded: added,
         observationRevised: Boolean(previousObservation),
-        commands: [...state.commands, action.command],
+        commands: [...state.commands, { type: action.type, text: action.command }],
         message: previousObservation
           ? 'Observation revised—history preserved'
           : 'Facts extracted and observation created',
@@ -1644,7 +1683,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         selectedId: null,
         lastAdded: [],
         observationRevised: false,
-        commands: [...state.commands, action.command],
+        commands: [...state.commands, { type: action.type, text: action.command }],
         message: state.retained.length
           ? 'Four retrieval strategies searching'
           : 'No memories available to recall',
@@ -1656,7 +1695,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       selectedId: null,
       lastAdded: [],
       observationRevised: false,
-      commands: [...state.commands, action.command],
+      commands: [...state.commands, { type: action.type, text: action.command }],
       message: state.retained.length
         ? 'Answer grounded in retained evidence'
         : 'Reflect has no evidence yet',
@@ -1686,12 +1725,68 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const form = lab.querySelector<HTMLFormElement>('[data-command-form]');
     const input = lab.querySelector<HTMLInputElement>('[data-command-input]');
     const commandButtons = [
-      ...lab.querySelectorAll<HTMLButtonElement>('[data-command]'),
+      ...lab.querySelectorAll<HTMLButtonElement>(
+        '[data-command][data-command-action]',
+      ),
     ];
     const compactInspector = window.matchMedia('(max-width: 62rem)');
 
+    const commandBehaviors: Record<
+      CommandAction,
+      {
+        createAction: (command: string) => LabAction;
+        isComplete: (currentState: LabState) => boolean;
+      }
+    > = {
+      'retain-day-1': {
+        createAction: (command) => ({ type: 'RETAIN', episode: 'day-1', command }),
+        isComplete: (currentState) => currentState.retained.includes('day-1'),
+      },
+      'retain-day-30': {
+        createAction: (command) => ({ type: 'RETAIN', episode: 'day-30', command }),
+        isComplete: (currentState) => currentState.retained.includes('day-30'),
+      },
+      recall: {
+        createAction: (command) => ({ type: 'RECALL', command }),
+        isComplete: (currentState) =>
+          currentState.commands.some((command) => command.type === 'RECALL'),
+      },
+      reflect: {
+        createAction: (command) => ({ type: 'REFLECT', command }),
+        isComplete: (currentState) =>
+          currentState.commands.some((command) => command.type === 'REFLECT'),
+      },
+      reset: {
+        createAction: () => ({ type: 'RESET' }),
+        isComplete: () => false,
+      },
+    };
+
+    const commandDefinitions = commandButtons.map((button) => {
+      const command = button.dataset.command;
+      const action = button.dataset.commandAction;
+      if (!command || !isCommandAction(action)) {
+        throw new Error('Invalid memory-lab command definition');
+      }
+      return {
+        action,
+        behavior: commandBehaviors[action],
+        button,
+        command,
+        normalizedCommand: normalizeCommand(command),
+      };
+    });
+    const commandByInput = new Map(
+      commandDefinitions.map((definition) => [
+        definition.normalizedCommand,
+        definition,
+      ]),
+    );
+
     let state = { ...initialState };
     let inspectorOpen = false;
+    let inspectorReturnElement: HTMLElement | null = null;
+    let inspectorReturnNodeId: string | null = null;
 
     const connectionsFor = (nodes: MemoryNode[]) => {
       const ids = new Set(nodes.map((node) => node.id));
@@ -1709,7 +1804,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       return connections.filter(([from, to]) => ids.has(from) && ids.has(to));
     };
 
+    const findNodeButton = (id: string) =>
+      [...lab.querySelectorAll<HTMLButtonElement>('[data-node-id]')].find(
+        (button) => button.dataset.nodeId === id,
+      );
+
+    const rememberInspectorInvoker = (
+      element: HTMLElement | null,
+      nodeId: string | null = null,
+    ) => {
+      inspectorReturnElement = element;
+      inspectorReturnNodeId = nodeId;
+    };
+
     const setInspectorOpen = (open: boolean) => {
+      const wasOpen = inspectorOpen;
       inspectorOpen = open;
       inspectorPanel?.classList.toggle('open', open);
       inspectorToggle?.setAttribute('aria-expanded', String(open));
@@ -1717,6 +1826,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         inspectorPanel?.setAttribute('aria-hidden', String(!open));
       } else {
         inspectorPanel?.removeAttribute('aria-hidden');
+      }
+      if (open && compactInspector.matches) {
+        inspectorClose?.focus();
+      } else if (!open && wasOpen) {
+        const returnTarget =
+          (inspectorReturnElement?.isConnected && inspectorReturnElement) ||
+          (inspectorReturnNodeId && findNodeButton(inspectorReturnNodeId)) ||
+          inspectorToggle;
+        rememberInspectorInvoker(null);
+        returnTarget?.focus();
       }
     };
 
@@ -1728,7 +1847,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       for (const button of lab.querySelectorAll<HTMLButtonElement>('[data-inspect-node]')) {
         button.addEventListener('click', () => {
           const id = button.dataset.inspectNode;
-          if (id) dispatch({ type: 'SELECT', id });
+          if (id) {
+            rememberInspectorInvoker(button, id);
+            dispatch({ type: 'SELECT', id });
+          }
         });
       }
     };
@@ -1904,6 +2026,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     };
 
     const render = () => {
+      const focusedElement = document.activeElement;
+      const focusedNodeId =
+        focusedElement instanceof HTMLElement
+          ? (focusedElement.dataset.nodeId ?? focusedElement.dataset.inspectNode)
+          : undefined;
       const nodes = getNodes(state);
       const hitIds = new Set(['observation', 'fact-zustand', 'exception', 'fact-redux']);
       if (emptyBank) emptyBank.hidden = nodes.length > 0;
@@ -1956,21 +2083,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           .join('');
       }
 
-      for (const button of commandButtons) {
-        const command = button.dataset.command ?? '';
-        const complete =
-          (command === 'retain day-1' && state.retained.includes('day-1')) ||
-          (command === 'retain day-30' && state.retained.includes('day-30')) ||
-          (command.startsWith('recall') &&
-            state.commands.some((entry) => entry.startsWith('recall'))) ||
-          (command.startsWith('reflect') &&
-            state.commands.some((entry) => entry.startsWith('reflect')));
-        button.dataset.complete = String(complete);
+      for (const definition of commandDefinitions) {
+        if (definition.action === 'reset') {
+          delete definition.button.dataset.complete;
+        } else {
+          definition.button.dataset.complete = String(
+            definition.behavior.isComplete(state),
+          );
+        }
       }
 
       if (history) {
         const lastCommand = state.commands.at(-1);
-        if (lastCommand) renderHistory('last command', state.message, lastCommand);
+        if (lastCommand) renderHistory('last command', state.message, lastCommand.text);
         else renderHistory('memory-lab', 'Try the suggested command or type help.');
       }
 
@@ -1994,30 +2119,35 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       for (const button of lab.querySelectorAll<HTMLButtonElement>('[data-node-id]')) {
         button.addEventListener('click', () => {
           const id = button.dataset.nodeId;
-          if (id) dispatch({ type: 'SELECT', id });
+          if (id) {
+            rememberInspectorInvoker(button, id);
+            dispatch({ type: 'SELECT', id });
+          }
         });
+      }
+
+      if (focusedNodeId && !compactInspector.matches) {
+        findNodeButton(focusedNodeId)?.focus();
       }
     };
 
     const parseCommand = (rawCommand: string): LabAction | null => {
-      const command = rawCommand.trim().toLowerCase();
-      if (command === 'retain day-1') return { type: 'RETAIN', episode: 'day-1', command };
-      if (command === 'retain day-30')
-        return { type: 'RETAIN', episode: 'day-30', command };
-      if (command.startsWith('recall')) return { type: 'RECALL', command: rawCommand.trim() };
-      if (command.startsWith('reflect')) return { type: 'REFLECT', command: rawCommand.trim() };
-      if (command === 'reset') return { type: 'RESET' };
-      return null;
+      const definition = commandByInput.get(normalizeCommand(rawCommand));
+      return definition
+        ? definition.behavior.createAction(definition.command)
+        : null;
     };
 
     const suggestNextCommand = () => {
-      if (!state.retained.includes('day-1')) return 'retain day-1';
-      if (!state.retained.includes('day-30')) return 'retain day-30';
-      if (!state.commands.some((command) => command.startsWith('recall')))
-        return 'recall "new app"';
-      if (!state.commands.some((command) => command.startsWith('reflect')))
-        return 'reflect "what should we use?"';
-      return 'reset';
+      const nextCommand = commandDefinitions.find(
+        (definition) =>
+          definition.action !== 'reset' &&
+          !definition.behavior.isComplete(state),
+      );
+      return (
+        nextCommand ??
+        commandDefinitions.find((definition) => definition.action === 'reset')
+      )?.command;
     };
 
     const dispatch = (action: LabAction) => {
@@ -2032,15 +2162,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
       render();
       if (input && action.type !== 'SELECT') {
-        input.value = suggestNextCommand();
+        input.value = suggestNextCommand() ?? '';
       }
     };
 
     const execute = (command: string) => {
-      if (command.trim().toLowerCase() === 'help') {
+      if (normalizeCommand(command) === 'help') {
         renderHistory(
           'commands',
-          'retain day-1 · retain day-30 · recall · reflect · reset',
+          commandDefinitions.map((definition) => definition.command).join(' · '),
         );
         return;
       }
@@ -2055,15 +2185,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     for (const button of commandButtons) {
       button.addEventListener('click', () => {
         const command = button.dataset.command;
-        if (command) execute(command);
+        if (command) {
+          rememberInspectorInvoker(button);
+          execute(command);
+        }
       });
     }
 
-    lab.querySelector<HTMLButtonElement>('[data-reset]')?.addEventListener('click', () => {
-      dispatch({ type: 'RESET' });
-    });
-
     inspectorToggle?.addEventListener('click', () => {
+      rememberInspectorInvoker(inspectorToggle);
       setInspectorOpen(!inspectorOpen);
     });
     inspectorClose?.addEventListener('click', () => setInspectorOpen(false));
@@ -2074,7 +2204,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     form?.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (input) execute(input.value);
+      if (input) {
+        rememberInspectorInvoker(input);
+        execute(input.value);
+      }
     });
 
     setInspectorOpen(false);
