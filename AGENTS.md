@@ -5,8 +5,8 @@ not API-backed.
 
 ## Design rules
 
-- Keep the app framework-free and static unless the task explicitly requires a
-  framework, backend, persistence, or network access.
+- Keep the app static and free of client-side UI frameworks unless the task
+  explicitly requires a UI framework, backend, persistence, or network access.
 - Scenario changes must keep command controls, parsing/help/suggestions,
   reducer/rendered output, and the `<noscript>` walkthrough semantically aligned.
 - Preserve keyboard operation, semantic controls, live regions, reduced-motion
